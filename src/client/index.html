@@ -1,0 +1,407 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pulse - X Clone</title>
+  <style>
+    * { box-sizing: border-box; }
+    :root {
+      color-scheme: dark;
+      --bg: #050505;
+      --panel: #0f1419;
+      --line: #2f3336;
+      --text: #e7e9ea;
+      --muted: #71767b;
+      --brand: #1d9bf0;
+      --brand-strong: #0a7bc4;
+      --soft: #16181c;
+      --green: #00ba7c;
+      --pink: #f91880;
+    }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--bg);
+      color: var(--text);
+      font-family: Arial, Helvetica, sans-serif;
+    }
+    button, textarea { font: inherit; }
+    button { cursor: pointer; }
+    .shell {
+      display: grid;
+      grid-template-columns: minmax(72px, 260px) minmax(0, 600px) minmax(280px, 360px);
+      max-width: 1220px;
+      min-height: 100vh;
+      margin: 0 auto;
+    }
+    .rail, .aside {
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      padding: 16px;
+    }
+    .rail {
+      border-right: 1px solid var(--line);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .brand {
+      width: 44px;
+      height: 44px;
+      border: 0;
+      border-radius: 999px;
+      background: transparent;
+      color: var(--text);
+      font-size: 28px;
+      line-height: 1;
+    }
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      width: fit-content;
+      min-height: 48px;
+      border: 0;
+      border-radius: 999px;
+      background: transparent;
+      color: var(--text);
+      padding: 0 14px;
+      font-size: 20px;
+    }
+    .nav-item:hover, .brand:hover, .icon-button:hover { background: var(--soft); }
+    .post-cta {
+      width: min(220px, 100%);
+      border: 0;
+      border-radius: 999px;
+      background: var(--brand);
+      color: #fff;
+      padding: 14px 22px;
+      font-weight: 700;
+      font-size: 17px;
+      margin-top: 8px;
+    }
+    .post-cta:hover, .publish:hover { background: var(--brand-strong); }
+    .profile-mini {
+      margin-top: auto;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px;
+      border-radius: 999px;
+    }
+    .profile-mini:hover { background: var(--soft); }
+    .avatar {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      background: linear-gradient(135deg, #1d9bf0, #00ba7c);
+      color: #fff;
+      font-weight: 800;
+      flex: 0 0 auto;
+    }
+    .main {
+      border-right: 1px solid var(--line);
+      min-width: 0;
+    }
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 2;
+      background: rgba(5, 5, 5, 0.86);
+      backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--line);
+    }
+    .topbar h1 {
+      margin: 0;
+      padding: 14px 16px 8px;
+      font-size: 21px;
+      line-height: 1.2;
+    }
+    .tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+    }
+    .tab {
+      min-height: 52px;
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      font-weight: 700;
+      position: relative;
+    }
+    .tab.active { color: var(--text); }
+    .tab.active::after {
+      content: "";
+      position: absolute;
+      left: 50%;
+      bottom: 0;
+      width: 58px;
+      height: 4px;
+      border-radius: 999px;
+      transform: translateX(-50%);
+      background: var(--brand);
+    }
+    .composer {
+      display: grid;
+      grid-template-columns: 48px minmax(0, 1fr);
+      gap: 12px;
+      padding: 16px;
+      border-bottom: 1px solid var(--line);
+    }
+    textarea {
+      width: 100%;
+      min-height: 92px;
+      resize: vertical;
+      border: 0;
+      outline: 0;
+      background: transparent;
+      color: var(--text);
+      font-size: 20px;
+      line-height: 1.35;
+    }
+    textarea::placeholder { color: var(--muted); }
+    .composer-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-top: 10px;
+      border-top: 1px solid var(--line);
+    }
+    .tools { display: flex; gap: 4px; }
+    .icon-button {
+      width: 36px;
+      height: 36px;
+      border: 0;
+      border-radius: 50%;
+      background: transparent;
+      color: var(--brand);
+      font-size: 18px;
+    }
+    .compose-actions {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .count {
+      color: var(--muted);
+      font-size: 14px;
+      min-width: 42px;
+      text-align: right;
+    }
+    .count.warning { color: #ffd400; }
+    .count.over { color: #f4212e; }
+    .publish {
+      border: 0;
+      border-radius: 999px;
+      background: var(--brand);
+      color: #fff;
+      padding: 9px 18px;
+      font-weight: 800;
+    }
+    .publish:disabled {
+      cursor: not-allowed;
+      opacity: 0.55;
+    }
+    .post {
+      display: grid;
+      grid-template-columns: 48px minmax(0, 1fr);
+      gap: 12px;
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--line);
+    }
+    .post:hover { background: rgba(255,255,255,0.025); }
+    .post-header {
+      display: flex;
+      align-items: baseline;
+      gap: 5px;
+      min-width: 0;
+      line-height: 1.35;
+    }
+    .name { font-weight: 800; }
+    .handle, .dot, .time, .meta { color: var(--muted); }
+    .post-text {
+      margin: 2px 0 12px;
+      line-height: 1.45;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+    .post-actions {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      max-width: 430px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+    .action {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      border: 0;
+      background: transparent;
+      color: inherit;
+      padding: 0;
+      width: fit-content;
+    }
+    .action.liked { color: var(--pink); }
+    .action.reposted { color: var(--green); }
+    .aside {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      border-left: 0;
+    }
+    .search {
+      width: 100%;
+      border: 1px solid transparent;
+      border-radius: 999px;
+      background: var(--soft);
+      color: var(--text);
+      padding: 13px 16px;
+      outline: 0;
+    }
+    .search:focus { border-color: var(--brand); }
+    .panel {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      overflow: hidden;
+      background: var(--panel);
+    }
+    .panel h2 {
+      margin: 0;
+      padding: 14px 16px;
+      font-size: 20px;
+    }
+    .trend, .who {
+      padding: 12px 16px;
+      border-top: 1px solid var(--line);
+    }
+    .trend strong, .who strong { display: block; margin: 2px 0; }
+    .who {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .follow {
+      margin-left: auto;
+      border: 0;
+      border-radius: 999px;
+      background: var(--text);
+      color: #000;
+      padding: 8px 14px;
+      font-weight: 800;
+    }
+    @media (max-width: 1000px) {
+      .shell { grid-template-columns: 72px minmax(0, 1fr); }
+      .aside { display: none; }
+      .rail { align-items: center; padding: 12px 8px; }
+      .nav-item span, .post-cta span, .profile-mini div { display: none; }
+      .post-cta { width: 48px; height: 48px; padding: 0; font-size: 0; }
+      .post-cta::before { content: "+"; font-size: 26px; }
+    }
+    @media (max-width: 640px) {
+      .shell { display: block; }
+      .rail {
+        position: fixed;
+        top: auto;
+        bottom: 0;
+        z-index: 4;
+        width: 100%;
+        height: 58px;
+        flex-direction: row;
+        justify-content: space-around;
+        border-right: 0;
+        border-top: 1px solid var(--line);
+        background: rgba(5,5,5,0.96);
+      }
+      .brand, .post-cta, .profile-mini { display: none; }
+      .nav-item {
+        min-height: 42px;
+        width: 42px;
+        justify-content: center;
+        padding: 0;
+        font-size: 19px;
+      }
+      .main { border-right: 0; padding-bottom: 58px; }
+      .composer, .post { grid-template-columns: 40px minmax(0, 1fr); padding: 12px; }
+      .avatar { width: 40px; height: 40px; }
+      textarea { min-height: 76px; font-size: 18px; }
+      .tools .icon-button:nth-child(n+4) { display: none; }
+      .post-actions { max-width: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <nav class="rail" aria-label="Primary">
+      <button class="brand" type="button" aria-label="Pulse home">X</button>
+      <button class="nav-item" type="button" aria-label="Home">⌂ <span>Home</span></button>
+      <button class="nav-item" type="button" aria-label="Explore">⌕ <span>Explore</span></button>
+      <button class="nav-item" type="button" aria-label="Notifications">◇ <span>Notifications</span></button>
+      <button class="nav-item" type="button" aria-label="Messages">✉ <span>Messages</span></button>
+      <button class="nav-item" type="button" aria-label="Profile">◎ <span>Profile</span></button>
+      <button class="post-cta" type="button"><span>Post</span></button>
+      <div class="profile-mini">
+        <div class="avatar">L</div>
+        <div>
+          <strong>Lekha</strong>
+          <div class="meta">@lekha</div>
+        </div>
+      </div>
+    </nav>
+
+    <main class="main">
+      <header class="topbar">
+        <h1>Home</h1>
+        <div class="tabs" role="tablist" aria-label="Timeline">
+          <button class="tab active" type="button" role="tab" aria-selected="true">For you</button>
+          <button class="tab" type="button" role="tab" aria-selected="false">Following</button>
+        </div>
+      </header>
+
+      <section class="composer" aria-label="Create a post">
+        <div class="avatar">L</div>
+        <form id="compose-form">
+          <textarea id="compose-input" maxlength="280" placeholder="What is happening?!" aria-label="Post text"></textarea>
+          <div class="composer-footer">
+            <div class="tools" aria-label="Post tools">
+              <button class="icon-button" type="button" title="Add image">▧</button>
+              <button class="icon-button" type="button" title="Add GIF">GIF</button>
+              <button class="icon-button" type="button" title="Create poll">▤</button>
+              <button class="icon-button" type="button" title="Add emoji">☺</button>
+              <button class="icon-button" type="button" title="Schedule">◷</button>
+            </div>
+            <div class="compose-actions">
+              <output id="char-count" class="count" for="compose-input">280</output>
+              <button id="publish-button" class="publish" type="submit" disabled>Post</button>
+            </div>
+          </div>
+        </form>
+      </section>
+
+      <section id="feed" aria-label="Timeline posts"></section>
+    </main>
+
+    <aside class="aside" aria-label="Sidebar">
+      <input class="search" type="search" placeholder="Search" aria-label="Search" />
+      <section class="panel">
+        <h2>What's happening</h2>
+        <div class="trend"><span class="meta">Technology · Trending</span><strong>#OpenWeb</strong><span class="meta">24.8K posts</span></div>
+        <div class="trend"><span class="meta">Design · Trending</span><strong>Timeline UX</strong><span class="meta">9,802 posts</span></div>
+        <div class="trend"><span class="meta">News · Live</span><strong>Developers ship faster</strong><span class="meta">5,431 posts</span></div>
+      </section>
+      <section class="panel">
+        <h2>Who to follow</h2>
+        <div class="who"><div class="avatar">A</div><div><strong>Ada</strong><div class="meta">@ada</div></div><button class="follow" type="button">Follow</button></div>
+        <div class="who"><div class="avatar">M</div><div><strong>Miles</strong><div class="meta">@miles</div></div><button class="follow" type="button">Follow</button></div>
+      </section>
+    </aside>
+  </div>
+
+  <script src="/game.js"></script>
+</body>
+</html>
